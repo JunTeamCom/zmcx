@@ -127,6 +127,24 @@ PYTHON=python3.12 ./start.sh             # 指定解释器
 2. 脚本所在目录
 3. 当前工作目录
 
+### Linux 桌面图标
+
+GNOME 的 Dock / 应用列表靠 `.desktop` 文件识别窗口属于哪个应用，不会用窗口自己
+设置的图标。所以 Linux 上每次启动都会自动把 `logo.png` 注册到用户目录：
+
+- `~/.local/share/applications/com.junteam.zmcx.desktop`（文件名与程序的
+  application_id 一致，Dock 才能把窗口和图标对上）
+- `~/.local/share/icons/hicolor/<尺寸>/apps/com.junteam.zmcx.png`（由 `logo.png`
+  缩放生成各档尺寸）
+
+装好以后 Dock 里显示的就是 `logo.png`，而不是默认的齿轮图标。项目目录移动过的话，
+重新启动一次程序会自动刷新路径。也可以手动执行：
+
+```bash
+python3 zm_desktop.py          # 安装 / 更新
+python3 zm_desktop.py --check  # 检查是否已安装
+```
+
 ## 项目结构
 
 | 文件 | 作用 |
@@ -135,6 +153,8 @@ PYTHON=python3.12 ./start.sh             # 指定解释器
 | `zm_gui.py` | 统一入口，按平台挑选界面后端 |
 | `zm_gui_gtk.py` | GTK 4 界面（Linux） |
 | `zm_gui_tk.py` | Tkinter 界面（Windows / macOS / Linux） |
+| `zm_desktop.py` | Linux 桌面集成：安装 `.desktop` 与图标（Dock 图标取自 `logo.png`） |
+| `logo.png` | 应用图标（Dock / 任务栏 / 窗口图标） |
 | `start.sh` / `start.bat` | Linux / Windows 启动脚本 |
 | `zm.txt` / `zm.yaml` | 数据文件，见下文 |
 

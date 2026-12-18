@@ -20,6 +20,7 @@ from __future__ import annotations
 import os
 import sys
 
+import zm_desktop
 from zm_core import find_data_files
 
 USAGE = """zmcx —— 郑码编码查询
@@ -140,6 +141,14 @@ def main(argv: list[str]) -> int:
     if problem:
         print(f"错误：{problem}", file=sys.stderr)
         return 2
+
+    # Linux 上登记 .desktop 与图标，Dock 才会用 logo.png 而不是默认齿轮。
+    # 失败不能挡主程序：比如只读的 HOME、没有桌面环境时照常启动。
+    if sys.platform.startswith("linux"):
+        try:
+            zm_desktop.install()
+        except Exception:
+            pass
 
     if backend == "gtk":
         from zm_gui_gtk import main as run

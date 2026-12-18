@@ -20,6 +20,7 @@ import tkinter.font as tkfont
 from tkinter import font as tkfont_alias
 
 from zm_core import (
+    APP_ID,
     ROLE_COLORS,
     ROLE_LABELS,
     THEME_LABELS,
@@ -215,10 +216,13 @@ class ZmTkApp:
     """Tkinter 版主窗口。"""
 
     def __init__(self) -> None:
-        self.root = tk.Tk()
+        # className 会成为 X11 的 WM_CLASS，与 .desktop 的 StartupWMClass 对上，
+        # GNOME 才能把窗口认成 zmcx、Dock 里显示 logo.png
+        self.root = tk.Tk(className=APP_ID if sys.platform.startswith("linux") else "Tk")
         self.root.title("郑码编码查询")
         self.root.geometry("760x680")
         self.root.minsize(560, 460)
+        self._set_window_icon()
 
         self.zdict = ZmDict(*find_data_files())
         self._theme_mode = load_theme_mode()
@@ -247,6 +251,19 @@ class ZmTkApp:
         self.root.after(100, self._poll_system_theme)
         self.root.after(50, self._drain_events)
         self._load_worker()
+
+    def _set_window_icon(self) -> None:
+        """窗口图标用项目里的 logo.png（X11 下由 WM 直接读 _NET_WM_ICON）。"""
+        icon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")
+        try:
+            self._icon = tk.PhotoImage(file=icon_path)
+            # logo.png 是 1536x1536 的大图，缩到 256 左右再交给窗口管理器
+            factor = max(1, (self._icon.width() + 255) // 256)
+            if factor > 1:
+                self._icon = self._icon.subsample(factor, factor)
+            self.root.iconphoto(True, self._icon)
+        except Exception:
+            self._icon = None
 
     # ---------- 字体与配色 ----------
 

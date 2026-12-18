@@ -462,6 +462,8 @@ class ZmWindow(Gtk.ApplicationWindow):
 class ZmApp(Gtk.Application):
     def __init__(self) -> None:
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+        # X11 下窗口图标取自这里；Wayland 由 .desktop 文件决定（见 zm_desktop.py）
+        Gtk.Window.set_default_icon_name(APP_ID)
         txt_path, yaml_path = find_data_files()
         self.zdict = ZmDict(txt_path, yaml_path)
         self.window: ZmWindow | None = None
